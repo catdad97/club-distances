@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Club Distances">
+    <title>Club Distances</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary:       #1b5e38;
+            --primary-mid:   #2e7d52;
+            --accent:        #4caf74;
+            --accent-pale:   #e8f5ee;
+            --bg:            #f0f4f1;
+            --white:         #ffffff;
+            --border:        #dde5e0;
+            --text:          #1a1a1a;
+            --muted:         #6b7280;
+            --input-focus-bg:#c8e6d4;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+            color: white;
+            padding: 20px 20px 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        }
+        .app-header .icon { font-size: 26px; margin-bottom: 4px; }
+        .app-header h1  { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; }
+        .app-header p   { font-size: 12px; opacity: 0.72; margin-top: 3px; }
+
+        /* ── Tab bar ── */
+        .tab-bar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .tab-bar::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            flex-shrink: 0;
+            padding: 13px 17px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2.5px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+            user-select: none;
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* ── Content ── */
+        .content {
+            padding: 14px 14px 32px;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        /* Mode pills */
+        .units-pills {
+            display: flex;
+            gap: 4px;
+        }
+        .unit-pill {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1.5px solid var(--border);
+            background: var(--white);
+            color: var(--muted);
+            transition: all 0.18s;
+            user-select: none;
+        }
+        .unit-pill.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ── Table card ── */
+        .table-card {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: var(--accent-pale);
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 9px 5px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        thead th.club-col {
+            text-align: left;
+            padding-left: 13px;
+            min-width: 52px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+        }
+        tbody tr:last-child { border-bottom: none; }
+
+        td {
+            padding: 5px 3px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        td.club-col {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: left;
+            padding: 10px 8px 10px 13px;
+            background: var(--white);
+            white-space: nowrap;
+            border-right: 1px solid var(--border);
+        }
+        tbody tr:nth-child(even) td.club-col {
+            background: #f7faf8;
+        }
+
+        /* ── Distance input ── */
+        .dist-input {
+            width: 48px;
+            padding: 7px 3px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            border: 1.5px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            transition: border-color 0.15s, background 0.15s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        .dist-input::-webkit-inner-spin-button,
+        .dist-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+        .dist-input::placeholder { color: #c4d2ca; font-weight: 400; font-size: 16px; }
+        .dist-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--input-focus-bg);
+        }
+
+        /* ── Info note ── */
+        .info-note {
+            margin-top: 12px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+        .info-note strong { color: var(--primary); }
+
+        /* ── Save toast ── */
+        .save-toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: var(--primary);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 100;
+            pointer-events: none;
+        }
+        .save-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-header">
+    <div class="icon">⛳</div>
+    <h1>Club Distances</h1>
+    <p>Tap a cell to enter your distance</p>
+</div>
+
+<div class="tab-bar" id="tabBar">
+    <div class="tab-btn active" data-tab="wedges">Wedges</div>
+    <div class="tab-btn" data-tab="irons">Irons</div>
+    <div class="tab-btn" data-tab="woods">Woods &amp; Hybrids</div>
+</div>
+
+<div class="content">
+    <div class="top-row">
+        <div class="section-label" id="sectionLabel"></div>
+        <div class="units-pills">
+            <div class="unit-pill active" id="carryPill" onclick="setMode('carry')">Carry</div>
+            <div class="unit-pill" id="totalPill" onclick="setMode('total')">Total</div>
+        </div>
+    </div>
+    <div id="tabContent"></div>
+    <div class="info-note" id="infoNote"></div>
+</div>
+
+<div class="save-toast" id="saveToast">Saved ✓</div>
+
+<script>
+// ── Club / swing configuration ──────────────────────────────────────────────
+const CLUBS = {
+    wedges: {
+        label: 'Wedge Distances',
+        clubs: ['PW', '48°', '54°', '58°'],
+        swings: ['Thigh', 'Hip', 'Stomach', 'Chest', 'Shoulder', 'Full'],
+        info: '<strong>Swing length</strong> is measured by where your lead arm is at the top of the backswing: Thigh → Hip → Stomach → Chest → Shoulder → Full.'
+    },
+    irons: {
+        label: 'Iron Distances',
+        clubs: ['9i', '8i', '7i', '6i'],
+        swings: ['Punch', '¾ Swing', 'Full'],
+        info: '<strong>Punch</strong> = compact, hands-forward with minimal follow-through. <strong>¾</strong> = three-quarter backswing. <strong>Full</strong> = complete turn and follow-through.'
+    },
+    woods: {
+        label: 'Woods & Hybrid Distances',
+        clubs: ['3H', '5W', '3W'],
+        swings: ['¾ Swing', 'Full'],
+        info: 'Leave any club blank if you don\'t carry it. Enter <strong>carry</strong> distance, not total roll-out.'
+    },
+    driver: {
+        label: 'Driver',
+        clubs: ['Driver'],
+        swings: ['¾ Swing', 'Full'],
+        info: 'Enter your average <strong>carry</strong> distance (not total with roll). ¾ swing can be useful into the wind or tight fairways.'
+    }
+};
+
+// ── State ───────────────────────────────────────────────────────────────────
+let currentTab = 'wedges';
+let distances  = {};   // keyed by mode||tab||club||swing
+let mode       = 'carry';
+let toastTimer = null;
+
+// ── Persistence ─────────────────────────────────────────────────────────────
+function load() {
+    try {
+        const raw = localStorage.getItem('golfDist_v2');
+        if (raw) distances = JSON.parse(raw);
+    } catch(e) {}
+    const m = localStorage.getItem('golfMode');
+    if (m === 'total') setMode('total', false);
+}
+
+function persist() {
+    localStorage.setItem('golfDist_v2', JSON.stringify(distances));
+    localStorage.setItem('golfMode', mode);
+    showToast();
+}
+
+function showToast() {
+    const t = document.getElementById('saveToast');
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// ── Mode helpers ─────────────────────────────────────────────────────────────
+function setMode(m, rerender = true) {
+    mode = m;
+    document.getElementById('carryPill').classList.toggle('active', m === 'carry');
+    document.getElementById('totalPill').classList.toggle('active', m === 'total');
+    if (rerender) renderTab(currentTab);
+}
+
+function distKey(tab, club, swing) {
+    return `${mode}||${tab}||${club}||${swing}`;
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+function renderTab(tab) {
+    const cfg = CLUBS[tab];
+    document.getElementById('sectionLabel').textContent = cfg.label;
+    document.getElementById('infoNote').innerHTML = cfg.info;
+
+    let html = '<div class="table-card"><div class="table-scroll"><table>';
+
+    // Header row
+    html += '<thead><tr><th class="club-col">Club</th>';
+    cfg.swings.forEach(s => { html += `<th>${s}</th>`; });
+    html += '</tr></thead><tbody>';
+
+    // Data rows
+    cfg.clubs.forEach(club => {
+        html += `<tr><td class="club-col">${club}</td>`;
+        cfg.swings.forEach(swing => {
+            const key  = distKey(tab, club, swing);
+            const val  = distances[key] || '';
+            html += `<td><input
+                class="dist-input"
+                type="number"
+                inputmode="decimal"
+                placeholder="—"
+                value="${val}"
+                data-key="${key}"
+                aria-label="${club} ${swing}"
+            ></td>`;
+        });
+        html += '</tr>';
+    });
+
+    html += '</tbody></table></div></div>';
+    document.getElementById('tabContent').innerHTML = html;
+
+    // Wire inputs
+    document.querySelectorAll('.dist-input').forEach(input => {
+        input.addEventListener('change', e => {
+            const key = e.target.dataset.key;
+            const v   = e.target.value.trim();
+            if (v === '') {
+                delete distances[key];
+            } else {
+                distances[key] = v;
+            }
+            persist();
+        });
+        // Select all text on focus for quick overwrite
+        input.addEventListener('focus', e => setTimeout(() => e.target.select(), 0));
+    });
+}
+
+// ── Tab switching ────────────────────────────────────────────────────────────
+document.getElementById('tabBar').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const tab = btn.dataset.tab;
+    if (tab === currentTab) return;
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.tab === tab)
+    );
+    renderTab(tab);
+});
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+load();
+renderTab(currentTab);
+</script>
+</body>
+</html>
